@@ -1,0 +1,6 @@
+@"
+.moderne/
+bin/
+obj/
+*.log
+"@ | Set-Content .gitignore
