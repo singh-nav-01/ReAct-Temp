@@ -1,34 +1,32 @@
 
 using System;
-using System.Collections;
-using System.Net;
-using System.Threading;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace LegacyBank
 {
     public class Program
     {
-        private static ArrayList transactions = new ArrayList();
+        private static List<decimal> transactions = new List<decimal>();
 
         public static void Deposit(decimal amount)
         {
             transactions.Add(amount);
-            Console.WriteLine("Deposited: RM " + amount);
+            Console.WriteLine($"Deposited: RM {amount}");
         }
 
-        public static string DownloadStatement(string url)
+        public static async Task<string> DownloadStatement(string url)
         {
-            using (WebClient client = new WebClient())
-            {
-                return client.DownloadString(url);
-            }
+            using HttpClient client = new HttpClient();
+            return await client.GetStringAsync(url);
         }
 
         public static void ValidateCustomer(string customer)
         {
             if (customer == null)
             {
-                throw new ArgumentNullException("customer");
+                throw new ArgumentNullException(nameof(customer));
             }
         }
 
@@ -39,7 +37,7 @@ namespace LegacyBank
             );
         }
 
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             ValidateCustomer("Synthetic Customer");
 
@@ -56,7 +54,9 @@ namespace LegacyBank
 
             PrintProcessId();
 
-            Console.WriteLine("Total balance: RM " + total);
+            Console.WriteLine($"Total balance: RM {total}");
+
+            // TODO(modernize): Consider awaiting DownloadStatement if needed to avoid unused async in original Main
         }
     }
 }
